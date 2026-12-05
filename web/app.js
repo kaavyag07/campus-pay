@@ -28,8 +28,10 @@ function formatPrice(value) {
 }
 
 async function apiJson(url, options = {}) {
+  const csrf = document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
+  const method = (options.method || 'GET').toUpperCase();
   const response = await fetch(url, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    headers: { 'Content-Type': 'application/json', ...(method !== 'GET' && method !== 'HEAD' && csrf ? { 'X-CSRFToken': decodeURIComponent(csrf) } : {}), ...(options.headers || {}) },
     credentials: 'same-origin',
     ...options,
   });
@@ -186,11 +188,18 @@ function normalizeIndianPhone(phone) {
 function openBuy(item) {
   const modal = document.getElementById('buy-modal');
   document.getElementById('buy-title').textContent = `Contact seller for: ${item.title}`;
-  document.getElementById('buy-phone').textContent = `Seller phone: ${item.phone}`;
-  const digits = normalizeIndianPhone(item.phone);
-  const text = encodeURIComponent(`Hi! I am interested in "${item.title}" listed on Campus Pay.`);
-  document.getElementById('buy-call').href = `tel:${digits}`;
-  document.getElementById('buy-wh').href = `https://wa.me/${digits}?text=${text}`;
+  const phoneEl = document.getElementById('buy-phone');
+  phoneEl.textContent = 'Loading seller contact...';
+  document.getElementById('buy-call').removeAttribute('href');
+  document.getElementById('buy-wh').removeAttribute('href');
+  apiJson(`/api/listings/${encodeURIComponent(item.id)}/contact`).then(result => {
+    if (!result.ok) { phoneEl.textContent = result.data?.error || 'Could not load seller contact.'; return; }
+    const digits = normalizeIndianPhone(result.data.phone);
+    const text = encodeURIComponent(`Hi! I am interested in "${item.title}" listed on Campus Pay.`);
+    phoneEl.textContent = `Seller phone: ${result.data.phone}`;
+    document.getElementById('buy-call').href = `tel:${digits}`;
+    document.getElementById('buy-wh').href = `https://wa.me/${digits}?text=${text}`;
+  });
   modal.classList.remove('hidden');
   document.getElementById('buy-close').onclick = () => modal.classList.add('hidden');
 }
@@ -250,7 +259,8 @@ function renderListings() {
   for (const item of state.listings) {
     const card = document.createElement('div');
     card.className = 'card';
-    const imgHtml = item.photo_url ? `<img src="${item.photo_url}" alt="${escapeHtml(item.title)}">` : '<div class="cover">No photo</div>';
+    const safePhoto = /^https:\/\//i.test(item.photo_url || '') ? item.photo_url : '';
+    const imgHtml = safePhoto ? `<img src="${escapeHtml(safePhoto)}" alt="${escapeHtml(item.title)}">` : '<div class="cover">No photo</div>';
     card.innerHTML = `${imgHtml}
       <div class="body">
         <div class="meta">${escapeHtml(item.category)} | ${escapeHtml(item.condition)}</div>
@@ -489,12 +499,8 @@ function setupListingForm() {
     const description = document.getElementById('description').value.trim();
     const phone = document.getElementById('seller-phone').value.trim();
     const estimatedPrice = estimatePrice(category, condition, title, description);
-    let photoUrl = '';
-    if (state.photoBlob) {
-      try {
-        photoUrl = URL.createObjectURL(state.photoBlob);
-      } catch {}
-    }
+    // Browser blob URLs cannot be loaded by the server, so photos stay local until storage is added.
+    const photoUrl = '';
     const result = await apiJson('/api/listings', {
       method: 'POST',
       body: JSON.stringify({
@@ -587,7 +593,7 @@ function setupAuth() {
     clearMsg();
     const regEl = document.getElementById('signin-regno');
     const regno = regEl.value.trim().toUpperCase();
-    const password = document.getElementById('signin-pass').value.trim();
+    const password = document.getElementById('signin-pass').value;
     if (!(regno && password)) return msg('Please enter your SRM registration number and password');
     if (!isValidRegNo(regno)) return msg('Use a valid SRM registration number starting with RA');
     const result = await apiJson('/api/auth/login', { method: 'POST', body: JSON.stringify({ regno, password }) });
@@ -614,7 +620,7 @@ function setupAuth() {
     const username = document.getElementById('signup-username').value.trim();
     const regno = document.getElementById('signup-regno').value.trim().toUpperCase();
     const email = document.getElementById('signup-email').value.trim();
-    const password = document.getElementById('signup-pass').value.trim();
+    const password = document.getElementById('signup-pass').value;
     if (!(name && username && regno && email && password)) return msg('Please fill all fields');
     if (!isValidRegNo(regno)) return msg('Registration number must start with RA and include the remaining SRM identifier');
     if (!isValidEmail(email) || !isValidSrmEmail(email)) return msg('Use a valid SRM email ending in srmist.edu.in or srmap.edu.in');
