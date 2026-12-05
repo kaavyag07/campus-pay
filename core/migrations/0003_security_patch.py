@@ -9,9 +9,9 @@ class Migration(migrations.Migration):
         migrations.AlterField(model_name='emailotp', name='code', field=models.CharField(max_length=128)),
         migrations.AddField(model_name='emailotp', name='attempts', field=models.PositiveSmallIntegerField(default=0)),
         migrations.AlterField(model_name='marketplacelisting', name='photo_url', field=models.CharField(blank=True, max_length=500)),
-        migrations.AddIndex(model_name='emailotp', index=models.Index(fields=['account', 'purpose', '-created_at'], name='core_emailot_account__a5c3a4_idx')),
-        migrations.AddIndex(model_name='marketplacelisting', index=models.Index(fields=['moderation_status', '-created_at'], name='core_market_moderati_4fae52_idx')),
-        migrations.AddIndex(model_name='marketplacelisting', index=models.Index(fields=['seller', '-created_at'], name='core_market_seller_i_0e2b70_idx')),
+        migrations.AddIndex(model_name='emailotp', index=models.Index(fields=['account', 'purpose', '-created_at'], name='core_emailo_account_5b3950_idx')),
+        migrations.AddIndex(model_name='marketplacelisting', index=models.Index(fields=['moderation_status', '-created_at'], name='core_market_moderat_b293bb_idx')),
+        migrations.AddIndex(model_name='marketplacelisting', index=models.Index(fields=['seller', '-created_at'], name='core_market_seller__2f0479_idx')),
         migrations.CreateModel(
             name='ModerationLog',
             fields=[
