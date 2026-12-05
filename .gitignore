@@ -13,6 +13,7 @@ media/
 staticfiles/
 node_modules/
 .vercel/
+.patch-inspect/
 .DS_Store
 Thumbs.db
 .idea/
