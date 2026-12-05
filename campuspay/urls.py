@@ -13,9 +13,11 @@ urlpatterns = [
     path('api/auth/session', views.auth_session),
     path('api/listings', views.listings_collection),
     path('api/listings/mine', views.listings_mine),
+    path('api/listings/<int:listing_id>/contact', views.listing_contact),
     path('api/admin/listings', views.admin_listings),
     path('api/admin/listings/<int:listing_id>/review', views.admin_review_listing),
     path('api/chat', views.api_chat),
+    re_path(r'^api/.*$', views.api_not_found),
     # Serve web app and static files from /web
     re_path(r'^(?P<path>.*)$', views.serve_web, name='serve_web'),
 ]
