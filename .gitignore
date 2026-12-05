@@ -22,3 +22,14 @@ Thumbs.db
 
 # DB/files
 *.db
+db.sqlite3
+
+# Secrets and local runtime files
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+tempCodeRunnerFile.exe
+.vercel/
+
