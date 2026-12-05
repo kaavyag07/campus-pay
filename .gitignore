@@ -1,35 +1,21 @@
-# Build outputs
-/out/
-/bin/
-/build/
-/target/
-*.class
-*.jar
-*.log
-
-# IDE/editor
-/.idea/
-/.vscode/
-*.iml
-
-# Tools
-.gradle/
-.mvn/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# DB/files
-*.db
-db.sqlite3
-
-# Secrets and local runtime files
 .env
 .env.*
 !.env.example
+venv/
+.venv/
 __pycache__/
-*.py[cod]
-tempCodeRunnerFile.exe
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+*.db
+media/
+staticfiles/
+node_modules/
 .vercel/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+tempCodeRunnerFile.exe
 

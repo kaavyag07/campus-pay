@@ -470,8 +470,10 @@ function setupListingForm() {
     const description = document.getElementById('description').value;
     const estimate = estimatePrice(category, condition, title, description);
     const out = [];
-    out.push(`Estimated resale price: ${formatPrice(estimate)}`);
-    out.push('Benchmarked against India-focused sample listings relevant to SRM student resale.');
+    const low = Math.round(estimate * 0.9);
+    const high = Math.round(estimate * 1.1);
+    out.push(`Sample estimate range: ${formatPrice(low)} - ${formatPrice(high)}`);
+    out.push('Prototype benchmark only: based on sample India-market listings, not live sold data or a guaranteed valuation.');
     const byPlatform = avgByPlatform(category).map(([name, value]) => `- ${name}: ${formatPrice(value)}`).join('\n');
     if (byPlatform) out.push('', 'By platform averages:', byPlatform);
     const byCategory = avgByCategory().map(([name, value]) => `- ${name}: ${formatPrice(value)}`).join('\n');
